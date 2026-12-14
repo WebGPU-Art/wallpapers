@@ -81,7 +81,8 @@
           :code $ quote $ defmacro load-wallpapers ()
             let
                 rows $ decode-map-as
-                  parse-cirru-edn $ read-file |content/images.cirru
+                  .unwrap $ try-parse-cirru-edn-as (read-file |content/images.cirru)
+                    List $ Map Tag String
                   List CatalogWallpaper
                 forms $ map rows $ fn (row)
                   let
@@ -196,8 +197,11 @@
             match
               browser/storage-get $ .unwrap $ get config/site :storage-key
               (:some raw)
-                dispatch! $ schema/Op :hydrate-storage $ schema/decode-store
-                  decode-map-as (parse-cirru-edn raw) (Map Tag Dynamic)
+                match
+                  try-parse-cirru-edn-as raw $ Map Tag schema/StateValue
+                  (:ok archive)
+                    dispatch! $ schema/Op :hydrate-storage $ schema/decode-store archive
+                  (:err msg) (eprintln "|Failed to parse stored state:" msg)
               (:none) &unit
             browser/add-event-listener! |beforeunload $ fn (event) (persist-storage!)
             browser/add-event-listener! |visibilitychange $ fn (event)
@@ -231,7 +235,7 @@
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
             let
-                show! $ unsafe-coerce hud! $ Fn String String (-> Unit)
+                show! $ js-cast hud! $ Fn String String (-> Unit)
               if (js-nullish? build-errors)
                 do (remove-watch! *reel :changes) (clear-cache!)
                   add-watch! *reel :changes $ fn (reel prev) (render-app!)
@@ -268,14 +272,18 @@
       :defs $ {}
         'Op $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defenum Op
-            :states (List respo.schema/CoordKey) Dynamic
+            :states (List respo.schema/CoordKey) StateValue
             :hydrate-storage app.schema/Store
           :examples $ []
           :schema $ quote EnumDef
+        'StateValue $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defunion StateValue Bool Number String Tag (List StateValue) (Map respo.schema/CoordKey StateValue)
+          :examples $ []
+          :schema $ quote UnionDef
         'Store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defstruct Store
-            :states $ Map respo.schema/CoordKey Dynamic
-            :extras $ Map Tag Dynamic
+            :states $ Map respo.schema/CoordKey StateValue
+            :extras $ Map Tag StateValue
           :examples $ []
           :schema $ quote StructDef
         'decode-store $ %{} 'CodeEntry (:doc |)
@@ -283,16 +291,16 @@
             Store :states
               decode-map-as
                 .unwrap $ get archive :states
-                Map respo.schema/CoordKey Dynamic
-              , :extras $ dissoc archive :states
+                Map respo.schema/CoordKey StateValue
+              , :extras $ decode-map-as (dissoc archive :states) (Map Tag StateValue)
           :examples $ []
-          :schema $ quote $ Fn (Map Tag V) (-> Store) (:generics V)
+          :schema $ quote $ Fn (Map Tag V) (-> Store) (:generics V) (:open :decode)
         'encode-store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn encode-store (store)
             assoc (:extras store) :states $ :states store
           :examples $ []
           :schema $ quote $ Fn Store
-            -> $ Map Tag Dynamic
+            -> $ Map Tag StateValue
         'store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def store
             Store :states
@@ -309,7 +317,9 @@
             match op
               (:states cursor s)
                 app.schema/Store :states
-                  respo.cursor/update-state-map (:states store) cursor s
+                  decode-map-as
+                    respo.cursor/update-state-map (:states store) cursor s
+                    Map respo.schema/CoordKey app.schema/StateValue
                   , :extras $ :extras store
               (:hydrate-storage data) data
           :examples $ []
@@ -326,7 +336,7 @@
                 edited $ reel.typed/record-op updater restored state |state 1
                 archive-text $ format-cirru-edn $ app.schema/encode-store (:store edited)
                 reload-op $ app.schema/Op :hydrate-storage $ app.schema/decode-store
-                  decode-map-as (parse-cirru-edn archive-text) (Map Tag Dynamic)
+                  .unwrap $ try-parse-cirru-edn-as archive-text $ Map Tag app.schema/StateValue
               assert= archive $ app.schema/encode-store $ :store restored
               assert= (Result :ok true)
                 get-in

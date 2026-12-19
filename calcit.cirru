@@ -54,7 +54,7 @@
               div
                 {} (:class-name style-image-card)
                   :on-click $ fn (e d!)
-                    hint-fn $ Fn RespoEvent
+                    fn-type $ Fn RespoEvent
                       Fn app.schema/Op $ -> Unit
                       -> Unit
                     browser/window-open url
@@ -64,7 +64,7 @@
                   {}
                     :class-name $ str-spaced style-image-info css/font-fancy
                     :on-click $ fn (e d!)
-                      hint-fn $ Fn RespoEvent
+                      fn-type $ Fn RespoEvent
                         Fn app.schema/Op $ -> Unit
                         -> Unit
                       , &unit
@@ -78,27 +78,17 @@
           :schema $ quote $ Fn Wallpaper (-> respo.schema/Component)
         'load-wallpapers $ %{} 'CodeEntry
           :doc "|Checks the local catalog during compilation and emits typed Wallpaper constructors."
-          :code $ quote $ defmacro load-wallpapers ()
+          :code $ quote $ defn load-wallpapers ()
             let
                 rows $ decode-map-as
-                  .unwrap $ try-parse-cirru-edn-as (read-file |content/images.cirru)
+                  .unwrap $ try-parse-cirru-edn-as (include-text |content/images.cirru)
                     List $ Map Tag String
                   List CatalogWallpaper
-                forms $ map rows $ fn (row)
-                  let
-                      url $ :url row
-                      name $ :name row
-                      address $ match (:address row)
-                        (:some source)
-                          quasiquote $ calcit.core/Option :some ~source
-                        (:none)
-                          quote $ calcit.core/Option :none
-                    quasiquote $ app.comp.container/Wallpaper :url ~url :name ~name :address ~address
-              quasiquote $ [] ~@forms
+              map rows $ fn (row)
+                app.comp.container/Wallpaper :url (:url row) :name (:name row) :address $ :address row
           :examples $ []
-          :schema $ quote $ Macro
-            -> $ Expr $ List Wallpaper
-            :capabilities :fs-read
+          :schema $ quote $ Fn
+            -> $ List Wallpaper
         'style-image-card $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defstyle style-image-card
             {}
@@ -184,6 +174,7 @@
               (:states _ _) &unit
               _ $ println |Dispatch: op
             reset! *reel $ typed/record-op updater @*reel op (generate-id!) (shared/now-ms)
+            render-app!
             , &unit
           :examples $ []
           :schema $ quote $ Fn schema/Op (-> Unit) (:features :io :js-ffi :state)
@@ -192,7 +183,6 @@
             println "|Running mode:" $ if config/dev? |dev |release
             if config/dev? $ calcit.js/load-console-formatter!
             render-app!
-            add-watch! *reel :changes $ fn (reel prev) (render-app!)
             listen-devtools! |k on-control!
             match
               browser/storage-get $ .unwrap $ get config/site :storage-key
@@ -221,9 +211,10 @@
         'on-control! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn on-control! (control)
             reset! *reel $ typed/apply-control updater @*reel control
+            render-app!
             , &unit
           :examples $ []
-          :schema $ quote $ Fn typed/Control (-> Unit) (:features :state)
+          :schema $ quote $ Fn typed/Control (-> Unit) (:features :io :state)
         'persist-storage! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn persist-storage! ()
             println "|Saved at" $ :iso $ shared/date-now-snapshot
@@ -237,9 +228,9 @@
             let
                 show! $ js-cast hud! $ Fn String String (-> Unit)
               if (js-nullish? build-errors)
-                do (remove-watch! *reel :changes) (clear-cache!)
-                  add-watch! *reel :changes $ fn (reel prev) (render-app!)
+                do (clear-cache!)
                   reset! *reel $ typed/refresh updater @*reel schema/store
+                  render-app!
                   show! |ok~ |Ok
                 show! |error $ contract/expect-string |build-errors build-errors
             , &unit
@@ -338,10 +329,38 @@
                 reload-op $ app.schema/Op :hydrate-storage $ app.schema/decode-store
                   .unwrap $ try-parse-cirru-edn-as archive-text $ Map Tag app.schema/StateValue
               assert= archive $ app.schema/encode-store $ :store restored
-              assert= (Result :ok true)
-                get-in
-                  app.schema/encode-store $ :store edited
-                  [] :states :menu |row 1 :data
+              assert= (Some true)
+                match
+                  get
+                    app.schema/encode-store $ :store edited
+                    , :states
+                  (:some v1)
+                    match
+                      get
+                        decode-map-as v1 $ Map respo.schema/CoordKey app.schema/StateValue
+                        , :menu
+                      (:some v2)
+                        match
+                          get
+                            decode-map-as v2 $ Map respo.schema/CoordKey app.schema/StateValue
+                            , |row
+                          (:some v3)
+                            match
+                              get
+                                decode-map-as v3 $ Map respo.schema/CoordKey app.schema/StateValue
+                                , 1
+                              (:some v4)
+                                match
+                                  get
+                                    decode-map-as v4 $ Map respo.schema/CoordKey app.schema/StateValue
+                                    , :data
+                                  (:some v5)
+                                    Some $ decode-map-as v5 Bool
+                                  (:none) None
+                              (:none) None
+                          (:none) None
+                      (:none) None
+                  (:none) None
               assert= (:store edited)
                 :store $ reel.typed/refresh updater edited app.schema/store
               assert= (:store edited) (updater app.schema/store reload-op |reload 2)

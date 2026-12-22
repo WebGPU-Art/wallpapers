@@ -3,25 +3,22 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |app
   :entries $ {} $ :default
-    {} (:description |) (:init-fn 'app.main/main!) (:mode :js) (:reload-fn 'app.main/reload!) (:target :browser)
-      :feature-policy $ {}
+    {} (:init-fn 'app.main/main!) (:mode :js) (:reload-fn 'app.main/reload!) (:target :browser)
       :modules $ [] |respo.calcit/ |respo-ui.calcit/ |reel.calcit/
       :type-slots $ {} $ :dispatch-op 'app.schema/Op
   :files $ {}
     'app.comp.container $ %{} 'FileEntry
       :defs $ {}
-        'CatalogWallpaper $ %{} 'CodeEntry (:doc |)
+        'CatalogWallpaper $ %{} 'CodeEntry
           :code $ quote $ defstruct CatalogWallpaper (:url String) (:name String)
             :address $ Option String
             :comment $ Option String
-          :examples $ []
           :schema $ quote StructDef
-        'Wallpaper $ %{} 'CodeEntry (:doc |)
+        'Wallpaper $ %{} 'CodeEntry
           :code $ quote $ defstruct Wallpaper (:url String) (:name String)
             :address $ Option String
-          :examples $ []
           :schema $ quote StructDef
-        'comp-container $ %{} 'CodeEntry (:doc |)
+        'comp-container $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-container (reel on-control)
             let
                 states $ :states $ :store reel
@@ -40,12 +37,11 @@
                 if dev?
                   Some $ comp-typed-reel (>> states :reel) reel ({}) on-control
                   , None
-          :examples $ []
           :schema $ quote $ Fn (reel.typed/State app.schema/Op app.schema/Store)
             Fn reel.typed/Control $ -> Unit
             -> respo.schema/Component
             :features :state
-        'comp-image-card $ %{} 'CodeEntry (:doc |)
+        'comp-image-card $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-image-card (info)
             let
                 url $ :url info
@@ -74,7 +70,6 @@
                       match address
                         (:some source) (assoc props :href source)
                         (:none) props
-          :examples $ []
           :schema $ quote $ Fn Wallpaper (-> respo.schema/Component)
         'load-wallpapers $ %{} 'CodeEntry
           :doc "|Checks the local catalog during compilation and emits typed Wallpaper constructors."
@@ -86,10 +81,9 @@
                   List CatalogWallpaper
               map rows $ fn (row)
                 app.comp.container/Wallpaper :url (:url row) :name (:name row) :address $ :address row
-          :examples $ []
           :schema $ quote $ Fn
             -> $ List Wallpaper
-        'style-image-card $ %{} 'CodeEntry (:doc |)
+        'style-image-card $ %{} 'CodeEntry
           :code $ quote $ defstyle style-image-card
             {}
               |& $ {} (:width 480) (:background-position |center) (:background-size |480px) (:height 270) (:position :relative) (:border-radius |8px) (:cursor :pointer) (:transition-duration |400ms)
@@ -98,9 +92,8 @@
                 :justify-self :center
               |&:hover $ {} (:background-size |520px)
                 :box-shadow $ str "|0 0 4px " $ hsl 0 0 100 0.8
-          :examples $ []
           :schema $ quote String
-        'style-image-info $ %{} 'CodeEntry (:doc |)
+        'style-image-info $ %{} 'CodeEntry
           :code $ quote $ defstyle style-image-info
             {}
               |& $ {} (:position :absolute) (:bottom 0) (:left 0) (:width |100%) (:height 40)
@@ -113,14 +106,12 @@
                 :cursor :default
                 :transition-delay |0ms
               |&:hover $ {} (:opacity 1) (; :height 80) (; :transition-delay |200ms)
-          :examples $ []
           :schema $ quote String
-        'style-list $ %{} 'CodeEntry (:doc |)
+        'style-list $ %{} 'CodeEntry
           :code $ quote $ defstyle style-list
             {} $ |& $ {} (:display :grid) (:grid-template-columns "|repeat(auto-fit, minmax(480px, 1fr))") (:gap |12px)
-          :examples $ []
           :schema $ quote String
-        'style-title $ %{} 'CodeEntry (:doc |)
+        'style-title $ %{} 'CodeEntry
           :code $ quote $ defstyle style-title
             {}
               |& $ {} (:text-align :center) (:padding "|80px 0 20px")
@@ -130,45 +121,39 @@
                 :user-select :none
               "|& span:hover" $ {} $ :text-shadow
                 str "|2px 2px 8px " $ hsl 0 0 100 0.5
-          :examples $ []
           :schema $ quote String
-        'wallpapers $ %{} 'CodeEntry (:doc |)
+        'wallpapers $ %{} 'CodeEntry
           :code $ quote $ def wallpapers
             .reverse $ load-wallpapers
-          :examples $ []
           :schema $ quote $ List Wallpaper
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.comp.container
-          :require (respo-ui.css :as css)
-            respo.util.format :refer $ hsl
-            respo.css :refer $ defstyle
-            respo.core :refer $ defcomp defeffect <> >> keyed-> keyed-component div button textarea span input a
-            respo.comp.space :refer $ space-x space-y
-            reel.comp.reel :refer $ comp-typed-reel
-            app.config :refer $ dev?
-            js-ffi.browser :as browser
-            respo.schema :refer $ RespoEvent
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.comp.container $ :require (respo-ui.css :as css)
+          respo.util.format :refer $ hsl
+          respo.css :refer $ defstyle
+          respo.core :refer $ defcomp defeffect <> >> keyed-> keyed-component div button textarea span input a
+          respo.comp.space :refer $ space-x space-y
+          reel.comp.reel :refer $ comp-typed-reel
+          app.config :refer $ dev?
+          js-ffi.browser :as browser
+          respo.schema :refer $ RespoEvent
     'app.config $ %{} 'FileEntry
       :defs $ {}
-        'dev? $ %{} 'CodeEntry (:doc |)
+        'dev? $ %{} 'CodeEntry
           :code $ quote $ def dev?
             = |dev $ .unwrap-or (get-env |mode) |release
-          :examples $ []
           :schema $ quote Bool
-        'site $ %{} 'CodeEntry (:doc |)
+        'site $ %{} 'CodeEntry
           :code $ quote $ def site
             {} $ :storage-key |workflow
-          :examples $ []
           :schema $ quote $ Map Tag String
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.config
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.config
     'app.main $ %{} 'FileEntry
       :defs $ {}
-        '*reel $ %{} 'CodeEntry (:doc |)
+        '*reel $ %{} 'CodeEntry
           :code $ quote $ defref *reel (typed/new-reel schema/store)
-          :examples $ []
           :schema $ quote $ Ref (typed/State schema/Op schema/Store)
-        'dispatch! $ %{} 'CodeEntry (:doc |)
+        'dispatch! $ %{} 'CodeEntry
           :code $ quote $ defn dispatch! (op)
             when config/dev? $ match op
               (:states _ _) &unit
@@ -176,9 +161,8 @@
             reset! *reel $ typed/record-op updater @*reel op (generate-id!) (shared/now-ms)
             render-app!
             , &unit
-          :examples $ []
           :schema $ quote $ Fn schema/Op (-> Unit) (:features :io :js-ffi :state)
-        'main! $ %{} 'CodeEntry (:doc |)
+        'main! $ %{} 'CodeEntry
           :code $ quote $ defn main! ()
             println "|Running mode:" $ if config/dev? |dev |release
             if config/dev? $ calcit.js/load-console-formatter!
@@ -201,29 +185,25 @@
             browser/set-interval! persist-storage! 60000
             println "|App started."
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'mount-target $ %{} 'CodeEntry (:doc |)
+        'mount-target $ %{} 'CodeEntry
           :code $ quote $ def mount-target
             .unwrap $ respo-browser/query-selector |.app
-          :examples $ []
           :schema $ quote respo.dom/DomElement
-        'on-control! $ %{} 'CodeEntry (:doc |)
+        'on-control! $ %{} 'CodeEntry
           :code $ quote $ defn on-control! (control)
             reset! *reel $ typed/apply-control updater @*reel control
             render-app!
             , &unit
-          :examples $ []
           :schema $ quote $ Fn typed/Control (-> Unit) (:features :io :state)
-        'persist-storage! $ %{} 'CodeEntry (:doc |)
+        'persist-storage! $ %{} 'CodeEntry
           :code $ quote $ defn persist-storage! ()
             println "|Saved at" $ :iso $ shared/date-now-snapshot
             browser/storage-set!
               .unwrap $ get config/site :storage-key
               format-cirru-edn $ app.schema/encode-store $ :store @*reel
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :state)
-        'reload! $ %{} 'CodeEntry (:doc |)
+        'reload! $ %{} 'CodeEntry
           :code $ quote $ defn reload! ()
             let
                 show! $ js-cast hud! $ Fn String String (-> Unit)
@@ -234,76 +214,67 @@
                   show! |ok~ |Ok
                 show! |error $ contract/expect-string |build-errors build-errors
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'render-app! $ %{} 'CodeEntry (:doc |)
+        'render-app! $ %{} 'CodeEntry
           :code $ quote $ defn render-app! ()
             render-with! mount-target
               fn () $ comp-container @*reel $ fn (op) (on-control! op)
               , dispatch!
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :state)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.main
-          :require
-            respo.core :refer $ render-with! clear-cache!
-            app.comp.container :refer $ comp-container
-            app.updater :refer $ updater
-            app.schema :as schema
-            reel.util :refer $ listen-devtools!
-            reel.typed :as typed
-            app.config :as config
-            |./calcit.build-errors :default build-errors
-            |bottom-tip :default hud!
-            js-ffi.browser :as browser
-            js-ffi.shared :as shared
-            js-ffi.contract :as contract
-            respo.ffi.browser :as respo-browser
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.main $ :require
+          respo.core :refer $ render-with! clear-cache!
+          app.comp.container :refer $ comp-container
+          app.updater :refer $ updater
+          app.schema :as schema
+          reel.util :refer $ listen-devtools!
+          reel.typed :as typed
+          app.config :as config
+          |./calcit.build-errors :default build-errors
+          |bottom-tip :default hud!
+          js-ffi.browser :as browser
+          js-ffi.shared :as shared
+          js-ffi.contract :as contract
+          respo.ffi.browser :as respo-browser
     'app.schema $ %{} 'FileEntry
       :defs $ {}
-        'Op $ %{} 'CodeEntry (:doc |)
+        'Op $ %{} 'CodeEntry
           :code $ quote $ defenum Op
             :states (List respo.schema/CoordKey) StateValue
             :hydrate-storage app.schema/Store
-          :examples $ []
           :schema $ quote EnumDef
-        'StateValue $ %{} 'CodeEntry (:doc |)
+        'StateValue $ %{} 'CodeEntry
           :code $ quote $ defunion StateValue Bool Number String Tag (List StateValue) (Map respo.schema/CoordKey StateValue)
-          :examples $ []
           :schema $ quote UnionDef
-        'Store $ %{} 'CodeEntry (:doc |)
+        'Store $ %{} 'CodeEntry
           :code $ quote $ defstruct Store
             :states $ Map respo.schema/CoordKey StateValue
             :extras $ Map Tag StateValue
-          :examples $ []
           :schema $ quote StructDef
-        'decode-store $ %{} 'CodeEntry (:doc |)
+        'decode-store $ %{} 'CodeEntry
           :code $ quote $ defn decode-store (archive)
             Store :states
               decode-map-as
                 .unwrap $ get archive :states
                 Map respo.schema/CoordKey StateValue
               , :extras $ decode-map-as (dissoc archive :states) (Map Tag StateValue)
-          :examples $ []
           :schema $ quote $ Fn (Map Tag V) (-> Store) (:generics V) (:open :decode)
-        'encode-store $ %{} 'CodeEntry (:doc |)
+        'encode-store $ %{} 'CodeEntry
           :code $ quote $ defn encode-store (store)
             assoc (:extras store) :states $ :states store
-          :examples $ []
           :schema $ quote $ Fn Store
             -> $ Map Tag StateValue
-        'store $ %{} 'CodeEntry (:doc |)
+        'store $ %{} 'CodeEntry
           :code $ quote $ def store
             Store :states
               {} $ :cursor $ []
               , :extras $ {}
-          :examples $ []
           :schema $ quote Store
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.schema
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.schema
     'app.updater $ %{} 'FileEntry
       :defs $ {} $ 'updater
-        %{} 'CodeEntry (:doc |)
+        %{} 'CodeEntry
           :code $ quote $ defn updater (store op op-id op-time)
             match op
               (:states cursor s)
@@ -313,7 +284,6 @@
                     Map respo.schema/CoordKey app.schema/StateValue
                   , :extras $ :extras store
               (:hydrate-storage data) data
-          :examples $ []
           :schema $ quote $ Fn app.schema/Store app.schema/Op String Number (-> app.schema/Store)
           :tests $ [] $ %{} 'TestEntry (:name |typed-reel-keeps-legacy-store)
             :code $ quote $ let
@@ -375,5 +345,5 @@
                   , false
                 fn (_error) true
             :tags $ #{} :unit
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.updater
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.updater

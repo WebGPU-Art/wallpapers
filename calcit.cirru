@@ -3,8 +3,8 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |app
   :entries $ {} $ :default
-    {} (:init-fn 'app.main/main!) (:mode :js) (:reload-fn 'app.main/reload!) (:target :browser)
-      :modules $ [] |respo.calcit/ |respo-ui.calcit/ |reel.calcit/
+    {} (:init-fn 'app.main/main!) (:reload-fn 'app.main/reload!) (:target :browser)
+      :modules $ []
       :type-slots $ {} $ :dispatch-op 'app.schema/Op
   :files $ {}
     'app.comp.container $ %{} 'FileEntry
@@ -285,65 +285,63 @@
                   , :extras $ :extras store
               (:hydrate-storage data) data
           :schema $ quote $ Fn app.schema/Store app.schema/Op String Number (-> app.schema/Store)
-          :tests $ [] $ %{} 'TestEntry (:name |typed-reel-keeps-legacy-store)
-            :code $ quote $ let
-                archive $ {}
-                  :states $ {} $ :cursor ([])
-                  :extra |keep
-                restore $ app.schema/Op :hydrate-storage $ app.schema/decode-store archive
-                state $ app.schema/Op :states ([] :menu |row 1) true
-                reel $ assert-type (reel.typed/new-reel app.schema/store) (reel.typed/State app.schema/Op app.schema/Store)
-                restored $ reel.typed/record-op updater reel restore |restore 0
-                edited $ reel.typed/record-op updater restored state |state 1
-                archive-text $ format-cirru-edn $ app.schema/encode-store (:store edited)
-                reload-op $ app.schema/Op :hydrate-storage $ app.schema/decode-store
-                  .unwrap $ try-parse-cirru-edn-as archive-text $ Map Tag app.schema/StateValue
-              assert= archive $ app.schema/encode-store $ :store restored
-              assert= (Some true)
-                match
-                  get
-                    app.schema/encode-store $ :store edited
-                    , :states
-                  (:some v1)
-                    match
-                      get
-                        decode-map-as v1 $ Map respo.schema/CoordKey app.schema/StateValue
-                        , :menu
-                      (:some v2)
-                        match
-                          get
-                            decode-map-as v2 $ Map respo.schema/CoordKey app.schema/StateValue
-                            , |row
-                          (:some v3)
-                            match
-                              get
-                                decode-map-as v3 $ Map respo.schema/CoordKey app.schema/StateValue
-                                , 1
-                              (:some v4)
-                                match
-                                  get
-                                    decode-map-as v4 $ Map respo.schema/CoordKey app.schema/StateValue
-                                    , :data
-                                  (:some v5)
-                                    Some $ decode-map-as v5 Bool
-                                  (:none) None
-                              (:none) None
-                          (:none) None
-                      (:none) None
-                  (:none) None
-              assert= (:store edited)
-                :store $ reel.typed/refresh updater edited app.schema/store
-              assert= (:store edited) (updater app.schema/store reload-op |reload 2)
-              assert |missing-states-must-fail $ try
-                do
-                  app.schema/decode-store $ {}
-                  , false
-                fn (_error) true
-              assert |non-map-states-must-fail $ try
-                do
-                  app.schema/decode-store $ {} $ :states |invalid
-                  , false
-                fn (_error) true
-            :tags $ #{} :unit
+          :tests $ []
+            %{} 'TestEntry (:name |typed-reel-keeps-legacy-store)
+              :code $ quote $ let
+                  archive $ {}
+                    :states $ {} $ :cursor ([])
+                    :extra |keep
+                  restore $ app.schema/Op :hydrate-storage $ app.schema/decode-store archive
+                  state $ app.schema/Op :states ([] :menu |row 1) true
+                  reel $ assert-type (reel.typed/new-reel app.schema/store) (reel.typed/State app.schema/Op app.schema/Store)
+                  restored $ reel.typed/record-op updater reel restore |restore 0
+                  edited $ reel.typed/record-op updater restored state |state 1
+                  archive-text $ format-cirru-edn $ app.schema/encode-store (:store edited)
+                  reload-op $ app.schema/Op :hydrate-storage $ app.schema/decode-store
+                    .unwrap $ try-parse-cirru-edn-as archive-text $ Map Tag app.schema/StateValue
+                assert= archive $ app.schema/encode-store $ :store restored
+                assert= (Some true)
+                  match
+                    get
+                      app.schema/encode-store $ :store edited
+                      , :states
+                    (:some v1)
+                      match
+                        get
+                          decode-map-as v1 $ Map respo.schema/CoordKey app.schema/StateValue
+                          , :menu
+                        (:some v2)
+                          match
+                            get
+                              decode-map-as v2 $ Map respo.schema/CoordKey app.schema/StateValue
+                              , |row
+                            (:some v3)
+                              match
+                                get
+                                  decode-map-as v3 $ Map respo.schema/CoordKey app.schema/StateValue
+                                  , 1
+                                (:some v4)
+                                  match
+                                    get
+                                      decode-map-as v4 $ Map respo.schema/CoordKey app.schema/StateValue
+                                      , :data
+                                    (:some v5)
+                                      Some $ decode-map-as v5 Bool
+                                    (:none) None
+                                (:none) None
+                            (:none) None
+                        (:none) None
+                    (:none) None
+                assert= (:store edited)
+                  :store $ reel.typed/refresh updater edited app.schema/store
+                assert= (:store edited) (updater app.schema/store reload-op |reload 2)
+              :tags $ #{} :unit
+            %{} 'TestEntry (:expect-trap true) (:name |missing-states-must-fail)
+              :code $ quote $ app.schema/decode-store ({})
+              :tags $ #{} :unit
+            %{} 'TestEntry (:expect-trap true) (:name |non-map-states-must-fail)
+              :code $ quote $ app.schema/decode-store
+                {} $ :states |invalid
+              :tags $ #{} :unit
       :ns $ %{} 'NsEntry $ :code
         quote $ ns app.updater
